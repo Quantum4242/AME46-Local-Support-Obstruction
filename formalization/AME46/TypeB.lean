@@ -20,7 +20,34 @@ namespace AME46
 /-- The six unordered coordinate pairs of a four-tuple. -/
 inductive PairIndex
   | p12 | p13 | p14 | p23 | p24 | p34
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+/-- Explicit enumeration of the six coordinate pairs. -/
+def pairIndexEquiv : Fin 6 ≃ PairIndex where
+  toFun := fun i =>
+    match i.val with
+    | 0 => .p12
+    | 1 => .p13
+    | 2 => .p14
+    | 3 => .p23
+    | 4 => .p24
+    | _ => .p34
+  invFun := fun p =>
+    match p with
+    | .p12 => 0
+    | .p13 => 1
+    | .p14 => 2
+    | .p23 => 3
+    | .p24 => 4
+    | .p34 => 5
+  left_inv := by
+    intro i
+    fin_cases i <;> rfl
+  right_inv := by
+    intro p
+    cases p <;> rfl
+
+instance : Fintype PairIndex := Fintype.ofEquiv (Fin 6) pairIndexEquiv
 
 abbrev Symbol := Fin 6
 abbrev Pair := Symbol × Symbol
