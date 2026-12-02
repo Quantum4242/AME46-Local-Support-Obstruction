@@ -16,10 +16,22 @@ jobs:
   lean:
     name: Lean build and axiom audit
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+
+      - name: Install Lean toolchain
+        shell: bash
+        run: |
+          curl --fail --silent --show-error https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(cat formalization/lean-toolchain)"
+          "$HOME/.elan/bin/elan" default "$(cat formalization/lean-toolchain)"
+
+      - name: Generate pinned Lake manifest
+        working-directory: formalization
+        run: lake update
 
       - name: Build and audit Lean project
         uses: leanprover/lean-action@v1
