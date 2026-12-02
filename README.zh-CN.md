@@ -65,7 +65,7 @@ lake build
 
 核心文件：`formalization/AME46/TypeB.lean`。它形式化定义支撑模式、六组投影、整数权重、有限非负性证书、总权重 `-3`，并证明不存在满足六组投影双射条件的三十元组系统。
 
-源码末尾包含关键定理的 `#print axioms` 检查。当前包生成环境没有安装 Lean/Mathlib，因此尚未在本地运行 Lean 构建。GitHub Actions 工作流已配置；上传仓库后应检查实际 CI 日志。CI 通过前请将 Lean 源码称为“形式化候选版本”，不要称为已验证。
+源码末尾包含关键定理的 `#print axioms` 检查。**Lean 形式化验证已通过**：使用 Lean 4.36.0 和 Mathlib v4.36.0，GitHub Actions 的 [Lean 构建与公理审计](https://github.com/Quantum4242/AME46-Local-Support-Obstruction/actions/runs/46867499040) 成功。Lake 报告 18,254 个构建任务全部成功；axiom-audit 审计了 `AME46` 下的 123 个声明，全部依赖均属于允许列表 `propext, Classical.choice, Quot.sound`。有限证书使用 `decide +kernel`，不使用 `native_decide`，审计未发现未获允许的公理。Python 整数证书的 [CI 复核也已通过](https://github.com/Quantum4242/AME46-Local-Support-Obstruction/actions/runs/46867499133)。
 
 ## 论文
 
