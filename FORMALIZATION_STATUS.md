@@ -1,6 +1,6 @@
 # Formalization status
 
-<badge>Lean build and axiom audit passed</badge>
+**Status: Lean build and axiom audit passed.**
 
 The Lean 4 source is provided in `formalization/AME46/TypeB.lean`.
 
