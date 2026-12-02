@@ -39,7 +39,7 @@ In the AME(4,6) setting, a modulus-`1/6` coefficient exhausts its row and column
 | Weight distribution on admissible tuples | 486 with `W=0`; 120 with `W=1` |
 | Nonzero entries in the pair-weight tables | 27 |
 | Sum of the six available-pair weight totals | `-3` |
-| Python verifier | Executed successfully in the preparation environment |
+| Python verifier | **Verified by GitHub Actions** |
 | Lean formalization | **Verified**: Lean 4.36.0 / Mathlib v4.36.0; `lake build` and axiom audit passed |
 | Global AME(4,6) support lower bound 44 | **Not proved / not claimed** |
 
