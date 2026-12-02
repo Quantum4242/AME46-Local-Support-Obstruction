@@ -1,0 +1,31 @@
+name: Lean formalization
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lean:
+    name: Lean build and axiom audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build and audit Lean project
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: formalization
+          build: true
+          use-mathlib-cache: true
+          axiom-audit: true
+          axiom-audit-allow: "propext,Classical.choice,Quot.sound"
