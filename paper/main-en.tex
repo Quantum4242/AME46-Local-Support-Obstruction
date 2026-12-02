@@ -1,0 +1,261 @@
+\documentclass[11pt]{article}
+
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\SB}{S_{\mathrm B}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\six}{\{0,1,2,3,4,5\}}
+\newcommand{\pairset}{\mathcal P}
+
+\title{An Exact Projection--Weight Obstruction for a Candidate Support Pattern in AME$(4,6)$}
+\author{}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We give an exact integer certificate excluding one specified twelve-point residual support pattern from a natural branch of the sparse-support problem for absolutely maximally entangled states of four six-level systems. Let $\SB\subset\six^4$ be the twelve-point set displayed in the paper, and let $\R_{ij}$ be its projection onto coordinates $i,j$. Each $\R_{ij}$ has six elements, so its complement in $\six^2$ has thirty elements. We construct integer-valued weights on five of the six coordinate-pair spaces. Their sum $W(x)$ is nonnegative for every four-tuple whose six pair projections avoid the corresponding $\R_{ij}$, while the sum of the weights over all available pair labels is exactly $-3$. Consequently, there cannot be thirty four-tuples whose projection onto each coordinate pair is a bijection onto the corresponding complement. The certificate is checked by exhaustive exact-integer computation on all $6^4$ tuples and is accompanied by Lean 4 source code. The result is local: it excludes this particular normalized support pattern, not all forty-two-term supports, and it does not improve the general lower bound for the minimum support of an AME$(4,6)$ state.
+\end{abstract}
+
+\noindent\textbf{Keywords:} absolutely maximally entangled states; orthogonal arrays; projection designs; integer certificates; finite combinatorics.\\
+\textbf{MSC 2020:} 05B15, 81P45.
+
+\section{Introduction}
+
+A pure state of four six-dimensional systems is absolutely maximally entangled, abbreviated AME$(4,6)$, when every two-party reduced density matrix is maximally mixed. Equivalently, after reshaping its coefficient tensor along each of the three bipartitions $12|34$, $13|24$, and $14|23$, one obtains three unitary matrices of order $36$; in the terminology of quantum combinatorial designs, the corresponding matrix is $2$-unitary \cite{Goyeneche2015,Pandya2026}.
+
+The minimum number of nonzero coefficients in an AME$(4,6)$ state is not known. Pandya established the bounds
+\begin{equation}\label{eq:known-gap}
+  38\leq s_{\min}\leq 60,
+\end{equation}
+and explicitly noted that closing this gap remains open \cite[Sec.~VI]{Pandya2026}. The purpose of this note is modest: we record an exact obstruction for one particular twelve-point residual support pattern that arose in an attempted analysis of the $s=42$, $t=30$ branch, where $t$ denotes the number of classical officers.
+
+The obstruction is independent of amplitude phases. It uses only the pair-projection restrictions forced by the three unitary reshufflings and an integer-valued weight certificate. We emphasize at the outset that the result does not classify all residual supports in this branch. In particular, it does not establish $s_{\min}\geq44$.
+
+\section{The residual pattern and its projections}
+
+Write $[6]=\{0,1,2,3,4,5\}$ and let
+\[
+  \pairset=\{12,13,14,23,24,34\}
+\]
+be the set of unordered coordinate pairs. For $x=(x_1,x_2,x_3,x_4)\in[6]^4$, write
+\[
+  \pi_{ij}(x)=(x_i,x_j)\in[6]^2.
+\]
+Consider the following twelve-point set:
+\begin{align}
+\SB=\{&0000,0001,0110,0111,1020,1021,\notag\\
+      &1210,1211,2120,2121,2200,2201\}.
+\label{eq:SB}
+\end{align}
+Here, for example, $1021$ denotes $(1,0,2,1)$. Define the forbidden pair projections and their complements by
+\begin{equation}
+  \R_{ij}=\pi_{ij}(\SB),\qquad
+  \A_{ij}=[6]^2\setminus\R_{ij}.
+\end{equation}
+A direct projection calculation gives the following table.
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cclc}
+\toprule
+Pair & $\R_{ij}$ & $|\R_{ij}|$ & $|\A_{ij}|$\\
+\midrule
+$12$ & $\{00,01,10,12,21,22\}$ & 6 & 30\\
+$13$ & $\{00,01,11,12,20,22\}$ & 6 & 30\\
+$14$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+$23$ & $\{00,02,11,12,20,21\}$ & 6 & 30\\
+$24$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+$34$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+\bottomrule
+\end{tabular}
+\caption{The six pair projections of $\SB$. A two-digit string $ab$ denotes the ordered pair $(a,b)$.}
+\label{tab:projections}
+\end{table}
+
+In particular, every available pair set $\A_{ij}$ has cardinality thirty.
+
+\section{The integer weights}
+
+We define integer-valued functions on five of the six pair spaces. The weight on pair $14$ is zero. For $a,b,c,d\in[6]$, put
+\begin{align}
+ w_{12}(a,b)&=
+ \begin{cases}
+  1,&a\in\{3,4,5\},\ b\in\{3,4\},\\
+ -1,&a\in\{0,1,2\},\ b=5,\\
+  0,&\text{otherwise},
+ \end{cases} \label{eq:w12}\\
+ w_{13}(a,c)&=
+ \begin{cases}
+  1,&(a,c)\in\{(0,2),(1,0),(2,1)\},\\
+  0,&\text{otherwise},
+ \end{cases} \label{eq:w13}\\
+ w_{23}(b,c)&=
+ \begin{cases}
+ -1,&b\in\{3,4\},\ c\in\{0,1,2\},\\
+  1,&b=5,\ c\in\{3,4,5\},\\
+  0,&\text{otherwise},
+ \end{cases} \label{eq:w23}\\
+ w_{24}(b,d)&=
+ \begin{cases}
+ -1,&b\in\{3,4,5\},\ d=0,\\
+  0,&\text{otherwise},
+ \end{cases} \label{eq:w24}\\
+ w_{34}(c,d)&=
+ \begin{cases}
+ -1,&c\in\{3,4,5\},\ d=1,\\
+  0,&\text{otherwise}.
+ \end{cases} \label{eq:w34}
+\end{align}
+For $x=(a,b,c,d)$ define
+\begin{equation}\label{eq:W}
+ W(x)=w_{12}(a,b)+w_{13}(a,c)+w_{23}(b,c)
+      +w_{24}(b,d)+w_{34}(c,d).
+\end{equation}
+A tuple $x\in[6]^4$ is called admissible if
+\begin{equation}\label{eq:admissible}
+  \pi_{ij}(x)\in\A_{ij}\qquad\text{for all }ij\in\pairset.
+\end{equation}
+
+\begin{lemma}[Pointwise non-negativity]\label{lem:nonnegative}
+For every admissible $x\in[6]^4$, one has $W(x)\geq0$.
+\end{lemma}
+
+\begin{proof}
+This is a finite statement over $6^4=1296$ tuples. Exact enumeration gives 606 admissible tuples; among them, 486 have $W(x)=0$ and 120 have $W(x)=1$. In particular, no admissible tuple has negative weight. The enumeration uses only integer comparisons and additions. The companion Python script reproduces the counts, and the Lean file states the universal inequality as a finite decidable theorem.
+\end{proof}
+
+The total contribution of each pair weight over its available pair labels is also exact:
+\begin{table}[ht]
+\centering
+\begin{tabular}{ccc}
+\toprule
+Pair & $\displaystyle\sum_{u\in\A_{ij}}w_{ij}(u)$ & Number of nonzero terms\\
+\midrule
+$12$ & $3$ & 9\\
+$13$ & $3$ & 3\\
+$14$ & $0$ & 0\\
+$23$ & $-3$ & 9\\
+$24$ & $-3$ & 3\\
+$34$ & $-3$ & 3\\
+\midrule
+Total & $-3$ & 27\\
+\bottomrule
+\end{tabular}
+\caption{Exact sums of the integer weights over the available pair labels.}
+\label{tab:weightsums}
+\end{table}
+Thus
+\begin{equation}\label{eq:total-minus-three}
+  \sum_{ij\in\pairset}\ \sum_{u\in\A_{ij}}w_{ij}(u)=-3.
+\end{equation}
+
+\section{The projection--weight obstruction}
+
+\begin{definition}
+A family $C\subseteq[6]^4$ is a complete projection system for the residual pattern $\SB$ if $|C|=30$ and, for every $ij\in\pairset$, the restriction
+\[
+  \pi_{ij}\big|_C:C\longrightarrow\A_{ij}
+\]
+is a bijection.
+\end{definition}
+
+\begin{theorem}[Type-B projection obstruction]\label{thm:obstruction}
+There is no complete projection system for the residual pattern $\SB$.
+\end{theorem}
+
+\begin{proof}
+Suppose that $C$ is such a system. Every $x\in C$ is admissible, so Lemma~\ref{lem:nonnegative} gives $W(x)\geq0$. Hence
+\begin{equation}\label{eq:nonnegative-sum}
+  \sum_{x\in C}W(x)\geq0.
+\end{equation}
+On the other hand, using the definition of $W$ and the bijectivity of each pair projection,
+\begin{align*}
+  \sum_{x\in C}W(x)
+  &=\sum_{ij\in\pairset}\ \sum_{x\in C}w_{ij}(\pi_{ij}(x))\\
+  &=\sum_{ij\in\pairset}\ \sum_{u\in\A_{ij}}w_{ij}(u)\\
+  &=-3,
+\end{align*}
+where the last equality is \eqref{eq:total-minus-three}. This contradicts \eqref{eq:nonnegative-sum}.
+\end{proof}
+
+\section{Connection with classical officers}
+
+For an AME$(4,6)$ state, reshape the coefficient tensor along each of the three bipartitions. The three resulting $36\times36$ matrices are unitary. If a coefficient has modulus $1/6$, then the corresponding entry of each reshaped matrix has modulus one. Since every row and every column of a unitary matrix has squared norm one, all other entries in that row and column must vanish.
+
+Consequently, a set $C$ of thirty such classical officers has pairwise distinct projections onto every coordinate pair. Moreover, if the remaining twelve support points are exactly $\SB$, then no classical officer can share a pair projection with any point of $\SB$. For each pair $ij$, the officers therefore project injectively into $\A_{ij}$. Since both the officer set and $\A_{ij}$ have thirty elements, this injection is a bijection.
+
+Theorem~\ref{thm:obstruction} therefore excludes the following conditional configuration: thirty classical officers together with the specified twelve-point residual support $\SB$ (with the coordinate and symbol labels fixed as in \eqref{eq:SB}). The conclusion is invariant under any relabeling only when the corresponding relabeling is applied to the support pattern and the certificate together.
+
+\section{Scope and limitations}
+
+The result is a local obstruction certificate. It does not prove that every possible twelve-point residual support in the $t=30$ branch is equivalent to $\SB$. It also does not exclude the other possible residual structures in the $s\leq43$ range. Therefore it does not establish a new global lower bound for $s_{\min}$, and the interval \eqref{eq:known-gap} remains unchanged by this note.
+
+The contribution is the explicit integer witness \eqref{eq:w12}--\eqref{eq:w34} for one fixed pattern. It is independent of the complex phases and magnitudes of the non-classical amplitudes: only the pair-projection constraints are used.
+
+\section{Reproducibility and formalization}
+
+The release package contains:
+\begin{itemize}[leftmargin=2em]
+  \item a standard-library Python script that reconstructs all six projection sets, enumerates all $6^4$ tuples, and checks the integer identities;
+  \item a Lean 4/Mathlib source file defining the support pattern, weights, admissible tuples, and the no-projection-system theorem;
+  \item a GitHub Actions workflow for the Lean build and a separate workflow for the Python certificate.
+\end{itemize}
+
+The Python verification is executable with
+\begin{verbatim}
+python scripts/verify_certificate.py
+\end{verbatim}
+The Lean project is in the \texttt{formalization/} directory and can be built with
+\begin{verbatim}
+cd formalization
+lake update
+lake build
+\end{verbatim}
+The Lean source is supplied as a formalization candidate; the release should only be described as Lean-verified after the GitHub Actions build has completed successfully. No global AME support theorem is claimed.
+
+\begin{thebibliography}{9}
+
+\bibitem{Goyeneche2015}
+D.~Goyeneche, D.~Alsina, J.~I.~Latorre, A.~Riera, and K.~\.{Z}yczkowski,
+\newblock Absolutely maximally entangled states, combinatorial designs, and multiunitary matrices,
+\newblock \emph{Physical Review A} \textbf{92} (2015), 032316.
+\newblock \href{https://doi.org/10.1103/PhysRevA.92.032316}{doi:10.1103/PhysRevA.92.032316}.
+
+\bibitem{Pandya2026}
+P.~Pandya,
+\newblock Euler's thirty-six officers need not all be entangled: real AME$(4,6)$, families and classification,
+\newblock arXiv:2610.16673v2 [quant-ph] (2026).
+\newblock \href{https://arxiv.org/abs/2610.16673}{arXiv:2610.16673}.
+
+\bibitem{Rather2022}
+S.~A.~Rather, A.~Burchardt, W.~Bruzda, G.~Rajchel-Mieldzio\'{c}, A.~Lakshminarayan, and K.~\.{Z}yczkowski,
+\newblock Thirty-six entangled officers of Euler: quantum solution to a classically impossible problem,
+\newblock \emph{Physical Review Letters} \textbf{128} (2022), 080507.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.128.080507}{doi:10.1103/PhysRevLett.128.080507}.
+
+\end{thebibliography}
+
+\end{document}

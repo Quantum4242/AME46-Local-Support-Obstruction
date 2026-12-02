@@ -1,0 +1,11 @@
+Type-B exact integer certificate: PASS
+support size: 12
+forbidden projection sizes: 6, 6, 6, 6, 6, 6
+available projection sizes: 30, 30, 30, 30, 30, 30
+admissible quadruples: 606
+W distribution: {0: 486, 1: 120}
+nonzero weight entries: 27
+pair weight sums: {'12': 3, '13': 3, '23': -3, '24': -3, '34': -3, '14': 0}
+total pair weight: -3
+No floating-point operations were used.
+wrote results/certificate.json

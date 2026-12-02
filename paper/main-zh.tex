@@ -1,0 +1,262 @@
+\documentclass[UTF8,11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{microtype}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue}
+\numberwithin{equation}{section}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{lemma}[theorem]{引理}
+\newtheorem{proposition}[theorem]{命题}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{定义}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{注}
+
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\SB}{S_{\mathrm B}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\six}{\{0,1,2,3,4,5\}}
+\newcommand{\pairset}{\mathcal P}
+
+\title{AME$(4,6)$ 中一种候选支撑结构的精确投影权重排除证书}
+\author{}
+\date{2026年12月}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文给出一个精确整数证书，用于排除绝对最大纠缠态 AME$(4,6)$ 稀疏支撑问题中的一种特定十二点残余支撑结构。设 $\SB\subset\six^4$ 为文中给出的十二点集合，记 $\R_{ij}$ 为其在第 $i,j$ 个坐标上的投影。六组投影各含六个元素，因此其在 $\six^2$ 中的补集均含三十个元素。本文在六组坐标对中的五组上构造整数权重。对所有六组坐标对投影均避开相应 $\R_{ij}$ 的四元组，权重和 $W(x)$ 均非负；但将各权重在所有可用二坐标标签上求和，结果恰为 $-3$。由此可知，不存在三十个四元组，使得它们在每一组坐标对上的投影都双射到相应补集。该证书通过对全部 $6^4$ 个四元组进行精确整数枚举复核，并附有 Lean 4 源码。本文结果是局部的：它只排除这一特定归一化支撑结构，不排除所有四十二项支撑，也不改进 AME$(4,6)$ 最小支撑数的一般下界。
+\end{abstract}
+
+\noindent\textbf{关键词：} 绝对最大纠缠态；正交数组；投影设计；整数证书；有限组合数学。\\
+\textbf{MSC 2020：} 05B15，81P45。
+
+\section{引言}
+
+由四个六维量子系统组成的纯态称为绝对最大纠缠态，记为 AME$(4,6)$，如果任意两个系统的约化密度矩阵均为最大混合态。等价地，将其系数张量分别按照三个二分划分 $12|34$、$13|24$ 和 $14|23$ 重排后，所得三个 $36\times36$ 矩阵均为酉矩阵；在量子组合设计的术语中，相应矩阵称为双酉矩阵 \cite{Goyeneche2015,Pandya2026}。
+
+AME$(4,6)$ 态的最小非零系数数量目前尚未确定。Pandya 给出了如下界：
+\begin{equation}\label{eq:known-gap}
+  38\leq s_{\min}\leq60,
+\end{equation}
+并在论文讨论部分明确指出缩小这一差距仍是开放问题 \cite[第 VI 节]{Pandya2026}。本文的目标较为有限：记录一个精确的组合障碍。该障碍针对一个特定的十二点残余支撑模式；它是在分析 $s=42$、$t=30$ 分支时出现的候选结构，其中 $t$ 表示 classical officers 的数量。
+
+该障碍与振幅相位无关，只使用三个酉重排所强制的二坐标投影约束，以及一个整数权重证书。需要首先强调，本文结果并未分类该分支中的全部残余支撑结构，尤其不能据此推出 $s_{\min}\geq44$。
+
+\section{残余支撑模式及其投影}
+
+记 $[6]=\{0,1,2,3,4,5\}$，并令
+\[
+  \pairset=\{12,13,14,23,24,34\}
+\]
+表示四个坐标的六组无序坐标对。对 $x=(x_1,x_2,x_3,x_4)\in[6]^4$，定义
+\[
+  \pi_{ij}(x)=(x_i,x_j)\in[6]^2.
+\]
+考虑如下十二点集合：
+\begin{align}
+\SB=\{&0000,0001,0110,0111,1020,1021,\notag\\
+      &1210,1211,2120,2121,2200,2201\}.
+\label{eq:SB}
+\end{align}
+例如，$1021$ 表示四元组 $(1,0,2,1)$。定义禁用二坐标投影集合及其补集：
+\begin{equation}
+  \R_{ij}=\pi_{ij}(\SB),\qquad
+  \A_{ij}=[6]^2\setminus\R_{ij}.
+\end{equation}
+直接计算得到表 \ref{tab:projections}。
+
+\begin{table}[ht]
+\centering
+\small
+\begin{tabular}{cclc}
+\toprule
+坐标对 & $\R_{ij}$ & $|\R_{ij}|$ & $|\A_{ij}|$\\
+\midrule
+$12$ & $\{00,01,10,12,21,22\}$ & 6 & 30\\
+$13$ & $\{00,01,11,12,20,22\}$ & 6 & 30\\
+$14$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+$23$ & $\{00,02,11,12,20,21\}$ & 6 & 30\\
+$24$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+$34$ & $\{00,01,10,11,20,21\}$ & 6 & 30\\
+\bottomrule
+\end{tabular}
+\caption{$\SB$ 的六组二坐标投影。两位数字 $ab$ 表示有序对 $(a,b)$。}
+\label{tab:projections}
+\end{table}
+
+因此，每个可用投影集合 $\A_{ij}$ 均恰有三十个元素。
+
+\section{整数权重的构造}
+
+在六组坐标对中的五组上定义整数值函数，坐标对 $14$ 上的权重恒为零。对 $a,b,c,d\in[6]$，令
+\begin{align}
+ w_{12}(a,b)&=
+ \begin{cases}
+  1,&a\in\{3,4,5\},\ b\in\{3,4\},\\
+ -1,&a\in\{0,1,2\},\ b=5,\\
+  0,&\text{其他情形},
+ \end{cases} \label{eq:w12}\\
+ w_{13}(a,c)&=
+ \begin{cases}
+  1,&(a,c)\in\{(0,2),(1,0),(2,1)\},\\
+  0,&\text{其他情形},
+ \end{cases} \label{eq:w13}\\
+ w_{23}(b,c)&=
+ \begin{cases}
+ -1,&b\in\{3,4\},\ c\in\{0,1,2\},\\
+  1,&b=5,\ c\in\{3,4,5\},\\
+  0,&\text{其他情形},
+ \end{cases} \label{eq:w23}\\
+ w_{24}(b,d)&=
+ \begin{cases}
+ -1,&b\in\{3,4,5\},\ d=0,\\
+  0,&\text{其他情形},
+ \end{cases} \label{eq:w24}\\
+ w_{34}(c,d)&=
+ \begin{cases}
+ -1,&c\in\{3,4,5\},\ d=1,\\
+  0,&\text{其他情形}.
+ \end{cases} \label{eq:w34}
+\end{align}
+对 $x=(a,b,c,d)$ 定义总权重
+\begin{equation}\label{eq:W}
+ W(x)=w_{12}(a,b)+w_{13}(a,c)+w_{23}(b,c)
+      +w_{24}(b,d)+w_{34}(c,d).
+\end{equation}
+若 $x\in[6]^4$ 满足
+\begin{equation}\label{eq:admissible}
+  \pi_{ij}(x)\in\A_{ij}\qquad\text{对所有 }ij\in\pairset,
+\end{equation}
+则称 $x$ 为可容许四元组。
+
+\begin{lemma}[逐点非负性]\label{lem:nonnegative}
+对每个可容许四元组 $x\in[6]^4$，均有 $W(x)\geq0$。
+\end{lemma}
+
+\begin{proof}
+这是一个定义在 $6^4=1296$ 个四元组上的有限命题。精确枚举得到606个可容许四元组，其中486个满足 $W(x)=0$，120个满足 $W(x)=1$。因此不存在负权重的可容许四元组。整个枚举只涉及整数比较和整数加法。随附的 Python 脚本可以复现这些计数；Lean 文件则将该全称不等式表述为有限可判定定理。
+\end{proof}
+
+各组权重在对应可用投影集合上的总和同样可以精确计算：
+\begin{table}[ht]
+\centering
+\begin{tabular}{cccc}
+\toprule
+坐标对 & $\displaystyle\sum_{u\in\A_{ij}}w_{ij}(u)$ & 非零权重项数\\
+\midrule
+$12$ & $3$ & 9\\
+$13$ & $3$ & 3\\
+$14$ & $0$ & 0\\
+$23$ & $-3$ & 9\\
+$24$ & $-3$ & 3\\
+$34$ & $-3$ & 3\\
+\midrule
+合计 & $-3$ & 27\\
+\bottomrule
+\end{tabular}
+\caption{各整数权重在可用二坐标标签上的精确总和。}
+\label{tab:weightsums}
+\end{table}
+从而
+\begin{equation}\label{eq:total-minus-three}
+  \sum_{ij\in\pairset}\ \sum_{u\in\A_{ij}}w_{ij}(u)=-3.
+\end{equation}
+
+\section{投影--权重障碍}
+
+\begin{definition}
+称 $C\subseteq[6]^4$ 为关于残余模式 $\SB$ 的完整投影系统，如果 $|C|=30$，且对每个 $ij\in\pairset$，限制映射
+\[
+  \pi_{ij}\big|_C:C\longrightarrow\A_{ij}
+\]
+均为双射。
+\end{definition}
+
+\begin{theorem}[Type-B 投影障碍]\label{thm:obstruction}
+关于残余模式 $\SB$ 不存在完整投影系统。
+\end{theorem}
+
+\begin{proof}
+反设 $C$ 是这样的完整投影系统。由于每个 $x\in C$ 都是可容许四元组，由引理 \ref{lem:nonnegative} 得 $W(x)\geq0$，因此
+\begin{equation}\label{eq:nonnegative-sum}
+  \sum_{x\in C}W(x)\geq0.
+\end{equation}
+另一方面，利用 $W$ 的定义以及每组坐标对投影的双射性质，有
+\begin{align*}
+  \sum_{x\in C}W(x)
+  &=\sum_{ij\in\pairset}\ \sum_{x\in C}w_{ij}(\pi_{ij}(x))\\
+  &=\sum_{ij\in\pairset}\ \sum_{u\in\A_{ij}}w_{ij}(u)\\
+  &=-3,
+\end{align*}
+其中最后一步使用式 \eqref{eq:total-minus-three}。这与式 \eqref{eq:nonnegative-sum} 矛盾。
+\end{proof}
+
+\section{与 classical officers 的联系}
+
+对 AME$(4,6)$ 态的系数张量作三种重排，得到三个 $36\times36$ 酉矩阵。若某个系数的模长为 $1/6$，则该系数在每一种重排矩阵中的对应元素模长为1。由于酉矩阵每一行和每一列的模平方和均为1，同一行或同一列中的其他元素必须为零。
+
+因此，三十个这样的 classical officers 在任意一组坐标对上的投影两两不同。进一步地，若剩余的十二个支撑点恰好构成 $\SB$，则任何 classical officer 都不能与 $\SB$ 中的点共享坐标对投影。对每组坐标对 $ij$，三十个 officers 因而单射地映入 $\A_{ij}$。由于 officers 集合和 $\A_{ij}$ 都有三十个元素，该单射必为双射。
+
+由定理 \ref{thm:obstruction} 可知，以下条件配置不可能存在：三十个 classical officers 与上述特定十二点残余支撑 $\SB$ 同时出现（坐标和符号标记固定为式 \eqref{eq:SB} 中的形式）。只有在对支撑模式和证书同时施加相应重标记时，结论才随重标记保持不变。
+
+\section{结果范围与局限}
+
+本文给出的是一个局部障碍证书。本文没有证明 $t=30$ 分支中的任意十二点残余支撑都与 $\SB$ 等价，也没有排除 $s\leq43$ 范围内其他可能的残余结构。因此，本文没有建立关于 $s_{\min}$ 的新全局下界，式 \eqref{eq:known-gap} 的区间不因本文而改变。
+
+本文的贡献是针对一个固定模式给出显式整数证书 \eqref{eq:w12}--\eqref{eq:w34}。该证书不依赖非 classical 振幅的复相位和模长，只使用二坐标投影约束。
+
+\section{可复现性与形式化}
+
+发布包包含以下内容：
+\begin{itemize}
+  \item 一个仅依赖 Python 标准库的脚本，用于重建六组投影集合、枚举全部 $6^4$ 个四元组，并检查所有整数恒等式；
+  \item 一个 Lean 4/Mathlib 源文件，定义支撑模式、整数权重、可容许四元组，并形式化给出不存在完整投影系统的定理；
+  \item 分别用于 Lean 构建和 Python 证书复核的 GitHub Actions 工作流。
+\end{itemize}
+
+Python 复核命令为：
+\begin{verbatim}
+python scripts/verify_certificate.py
+\end{verbatim}
+Lean 项目位于 \texttt{formalization/} 目录，可通过以下命令构建：
+\begin{verbatim}
+cd formalization
+lake update
+lake build
+\end{verbatim}
+随附 Lean 源码目前应视为待 CI 确认的形式化候选版本；只有 GitHub Actions 构建成功后，才应将该成果标记为 Lean 验证通过。本文不声称证明了 AME 最小支撑数的全局下界。
+
+\begin{thebibliography}{9}
+
+\bibitem{Goyeneche2015}
+D.~Goyeneche, D.~Alsina, J.~I.~Latorre, A.~Riera, and K.~\.{Z}yczkowski,
+\newblock Absolutely maximally entangled states, combinatorial designs, and multiunitary matrices,
+\newblock \emph{Physical Review A} \textbf{92} (2015), 032316.
+\newblock \href{https://doi.org/10.1103/PhysRevA.92.032316}{doi:10.1103/PhysRevA.92.032316}.
+
+\bibitem{Pandya2026}
+P.~Pandya,
+\newblock Euler's thirty-six officers need not all be entangled: real AME$(4,6)$, families and classification,
+\newblock arXiv:2610.16673v2 [quant-ph] (2026).
+\newblock \href{https://arxiv.org/abs/2610.16673}{arXiv:2610.16673}.
+
+\bibitem{Rather2022}
+S.~A.~Rather, A.~Burchardt, W.~Bruzda, G.~Rajchel-Mieldzio\'{c}, A.~Lakshminarayan, and K.~\.{Z}yczkowski,
+\newblock Thirty-six entangled officers of Euler: quantum solution to a classically impossible problem,
+\newblock \emph{Physical Review Letters} \textbf{128} (2022), 080507.
+\newblock \href{https://doi.org/10.1103/PhysRevLett.128.080507}{doi:10.1103/PhysRevLett.128.080507}.
+
+\end{thebibliography}
+
+\end{document}

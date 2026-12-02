@@ -1,0 +1,8 @@
+This repository uses two licenses:
+
+1. Source code, Python scripts, Lean formalization, and workflows:
+   MIT License, see LICENSE-CODE.
+2. Manuscripts and their textual content in paper/:
+   Creative Commons Attribution 4.0 International, see LICENSE-PAPER.
+
+The two licenses apply only to the respective materials listed above.

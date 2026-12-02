@@ -1,0 +1,278 @@
+{
+  "support_pattern": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ],
+    [
+      0,
+      1,
+      1,
+      0
+    ],
+    [
+      0,
+      1,
+      1,
+      1
+    ],
+    [
+      1,
+      0,
+      2,
+      0
+    ],
+    [
+      1,
+      0,
+      2,
+      1
+    ],
+    [
+      1,
+      2,
+      1,
+      0
+    ],
+    [
+      1,
+      2,
+      1,
+      1
+    ],
+    [
+      2,
+      1,
+      2,
+      0
+    ],
+    [
+      2,
+      1,
+      2,
+      1
+    ],
+    [
+      2,
+      2,
+      0,
+      0
+    ],
+    [
+      2,
+      2,
+      0,
+      1
+    ]
+  ],
+  "support_size": 12,
+  "projection_table": {
+    "12": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    },
+    "13": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    },
+    "14": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    },
+    "23": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    },
+    "24": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    },
+    "34": {
+      "forbidden": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      "forbidden_count": 6,
+      "available_count": 30
+    }
+  },
+  "candidate_count": 606,
+  "candidate_weight_distribution": {
+    "0": 486,
+    "1": 120
+  },
+  "candidate_weight_min": 0,
+  "candidate_weight_max": 1,
+  "candidate_weight_sum": 120,
+  "pair_weight_sums": {
+    "12": 3,
+    "13": 3,
+    "23": -3,
+    "24": -3,
+    "34": -3,
+    "14": 0
+  },
+  "nonzero_weight_entries": 27,
+  "officer_projection_total": -3,
+  "conclusion": "No 30-tuple family can project bijectively onto all six available pair sets."
+}
