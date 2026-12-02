@@ -12,7 +12,6 @@ All certificate calculations are over `Int` and finite types.
 
 open scoped BigOperators
 
-/-- Use kernel reduction for finite certificates; do not trust native evaluation. -/
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 0
 
@@ -67,12 +66,6 @@ def allowedSet (p : PairIndex) : Set Pair :=
   {z | z ∉ forbidden p}
 
 abbrev AllowedPair (p : PairIndex) := {z : Pair // z ∈ allowedSet p}
-
-/-- Give the allowed-pair subtype its explicit finite enumeration. -/
-instance allowedPairFintype (p : PairIndex) : Fintype (AllowedPair p) :=
-  Fintype.ofFinset (available p) (by
-    intro z
-    simp [AllowedPair, allowedSet, available])
 
 /-- Integer weights on five of the six coordinate-pair projections. -/
 def pairWeight (p : PairIndex) (z : Pair) : Int :=
