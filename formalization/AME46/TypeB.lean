@@ -20,34 +20,7 @@ namespace AME46
 /-- The six unordered coordinate pairs of a four-tuple. -/
 inductive PairIndex
   | p12 | p13 | p14 | p23 | p24 | p34
-  deriving DecidableEq
-
-/-- Explicit enumeration of the six coordinate pairs. -/
-def pairIndexEquiv : Fin 6 ≃ PairIndex where
-  toFun := fun i =>
-    match i.val with
-    | 0 => .p12
-    | 1 => .p13
-    | 2 => .p14
-    | 3 => .p23
-    | 4 => .p24
-    | _ => .p34
-  invFun := fun p =>
-    match p with
-    | .p12 => 0
-    | .p13 => 1
-    | .p14 => 2
-    | .p23 => 3
-    | .p24 => 4
-    | .p34 => 5
-  left_inv := by
-    intro i
-    fin_cases i <;> rfl
-  right_inv := by
-    intro p
-    cases p <;> rfl
-
-instance : Fintype PairIndex := Fintype.ofEquiv (Fin 6) pairIndexEquiv
+  deriving DecidableEq, Fintype
 
 abbrev Symbol := Fin 6
 abbrev Pair := Symbol × Symbol
@@ -89,10 +62,17 @@ def forbidden (p : PairIndex) : Finset Pair :=
 def available (p : PairIndex) : Finset Pair :=
   Finset.univ.filter (fun z => z ∉ forbidden p)
 
+/-- The allowed labels, viewed as a set, are exactly the available finset. -/
 def allowedSet (p : PairIndex) : Set Pair :=
-  {z | z ∉ forbidden p}
+  (available p : Set Pair)
 
 abbrev AllowedPair (p : PairIndex) := {z : Pair // z ∈ allowedSet p}
+
+/-- Give the allowed-pair subtype the exact finite enumeration from its finset. -/
+instance allowedPairFintype (p : PairIndex) : Fintype (AllowedPair p) :=
+  Fintype.ofFinset (available p) (by
+    intro z
+    rfl)
 
 /-- Integer weights on five of the six coordinate-pair projections. -/
 def pairWeight (p : PairIndex) (z : Pair) : Int :=
@@ -119,9 +99,15 @@ def pairWeight (p : PairIndex) (z : Pair) : Int :=
 def totalWeight (x : Quad) : Int :=
   ∑ p : PairIndex, pairWeight p (project p x)
 
-/-- A four-tuple avoids every forbidden pair projection. -/
+/-- A four-tuple avoids every forbidden pair projection.
+    Written as six explicit clauses so its decision procedure is transparent. -/
 def admissible (x : Quad) : Prop :=
-  ∀ p : PairIndex, project p x ∈ available p
+  project .p12 x ∈ available .p12 ∧
+  project .p13 x ∈ available .p13 ∧
+  project .p14 x ∈ available .p14 ∧
+  project .p23 x ∈ available .p23 ∧
+  project .p24 x ∈ available .p24 ∧
+  project .p34 x ∈ available .p34
 
 /-- The set of all admissible four-tuples. -/
 def candidates : Finset Quad :=
@@ -179,10 +165,25 @@ theorem no_officer_system : ¬ Nonempty OfficerSystem := by
     apply Finset.sum_nonneg
     intro k hk
     apply totalWeight_nonnegative
-    intro p
-    have hp := (O.projection p k).property
-    rw [← O.projection_spec p k]
-    simpa [available, allowedSet] using hp
+    exact ⟨
+      (by
+        rw [← O.projection_spec .p12 k]
+        exact (O.projection .p12 k).property),
+      (by
+        rw [← O.projection_spec .p13 k]
+        exact (O.projection .p13 k).property),
+      (by
+        rw [← O.projection_spec .p14 k]
+        exact (O.projection .p14 k).property),
+      (by
+        rw [← O.projection_spec .p23 k]
+        exact (O.projection .p23 k).property),
+      (by
+        rw [← O.projection_spec .p24 k]
+        exact (O.projection .p24 k).property),
+      (by
+        rw [← O.projection_spec .p34 k]
+        exact (O.projection .p34 k).property)⟩
   have hsum :
       (∑ k : Fin 30, totalWeight (O.officer k)) = availableWeightSum := by
     calc
