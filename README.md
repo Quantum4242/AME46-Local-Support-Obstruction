@@ -40,7 +40,7 @@ In the AME(4,6) setting, a modulus-`1/6` coefficient exhausts its row and column
 | Nonzero entries in the pair-weight tables | 27 |
 | Sum of the six available-pair weight totals | `-3` |
 | Python verifier | Executed successfully in the preparation environment |
-| Lean source | Included; GitHub CI build still needs to run |
+| Lean formalization | **Verified**: Lean 4.36.0 / Mathlib v4.36.0; `lake build` and axiom audit passed |
 | Global AME(4,6) support lower bound 44 | **Not proved / not claimed** |
 
 ## Reproduce the exact integer certificate
@@ -72,7 +72,7 @@ The central file is `formalization/AME46/TypeB.lean`. It formalizes:
 - the total available-pair weight `-3`;
 - the contradiction for a hypothetical 30-officer projection system.
 
-The file ends with `#print axioms` commands for the key declarations. The Lean source is supplied as a **formalization candidate**. Do not describe it as Lean-verified until the GitHub Actions workflow completes successfully and its log is inspected. `native_decide` is used for the finite, exact checks; the resulting declarations should be checked by the Lean kernel when compiled.
+The file ends with `#print axioms` commands for the key declarations. The Lean formalization has been **compiled and axiom-audited successfully** with Lean 4.36.0 and Mathlib v4.36.0. [GitHub Actions build and axiom audit](https://github.com/Quantum4242/AME46-Local-Support-Obstruction/actions/runs/46867499040) passed. The audit checked 123 declarations under `AME46`; all dependencies were within the allowlist `propext, Classical.choice, Quot.sound`. The finite certificates use `decide +kernel`, not `native_decide`, and the audit found no unapproved axioms. The exact-integer Python workflow also passed [here](https://github.com/Quantum4242/AME46-Local-Support-Obstruction/actions/runs/46867499133).
 
 ## Build the papers
 
