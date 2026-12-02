@@ -12,6 +12,10 @@ All certificate calculations are over `Int` and finite types.
 
 open scoped BigOperators
 
+/-- Use kernel reduction for finite certificates; do not trust native evaluation. -/
+set_option maxRecDepth 1000000
+set_option maxHeartbeats 0
+
 namespace AME46
 
 /-- The six unordered coordinate pairs of a four-tuple. -/
@@ -110,32 +114,32 @@ def availableWeightSum : Int :=
 /-- Every one of the six residual pair projections has size six. -/
 theorem forbidden_projection_card :
     ∀ p : PairIndex, (forbidden p).card = 6 := by
-  native_decide
+  decide +kernel
 
 /-- Consequently, every available pair-projection set has size thirty. -/
 theorem available_projection_card :
     ∀ p : PairIndex, (available p).card = 30 := by
-  native_decide
+  decide +kernel
 
 /-- The admissible four-tuples are exactly 606 in number. -/
 theorem candidate_card : candidates.card = 606 := by
-  native_decide
+  decide +kernel
 
 /-- Among admissible tuples, the weight is zero 486 times and one 120 times. -/
 theorem candidate_weight_distribution :
     (candidates.filter (fun x => totalWeight x = 0)).card = 486 ∧
     (candidates.filter (fun x => totalWeight x = 1)).card = 120 := by
-  native_decide
+  decide +kernel
 
 /-- The pointwise non-negativity certificate: W(x) is nonnegative
     whenever all six pair projections avoid the residual support. -/
 theorem totalWeight_nonnegative :
     ∀ x : Quad, admissible x → 0 ≤ totalWeight x := by
-  native_decide
+  decide +kernel
 
 /-- Summing each pair weight over its 30 available labels gives -3 in total. -/
 theorem available_weight_sum_eq : availableWeightSum = -3 := by
-  native_decide
+  decide +kernel
 
 /-- A hypothetical family of 30 officers whose six pair projections each
     biject onto the available 30 labels. -/
