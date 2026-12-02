@@ -136,6 +136,12 @@ def admissible (x : Quad) : Prop :=
   project .p24 x ∈ available .p24 ∧
   project .p34 x ∈ available .p34
 
+/-- The six explicit finite tests make admissibility decidable by computation. -/
+instance : DecidablePred admissible := by
+  intro x
+  unfold admissible
+  infer_instance
+
 /-- The set of all admissible four-tuples. -/
 def candidates : Finset Quad :=
   Finset.univ.filter admissible
